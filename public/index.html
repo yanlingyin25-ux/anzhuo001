@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待办事项</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="text/calendar" title="待办事项提醒" href="/api/calendar.ics">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#007aff">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar">
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>待办</span>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">
+          <span>文件夹</span>
+          <button id="newFolderBtn" class="icon-btn" title="新建文件夹">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <ul id="folderList" class="folder-list"></ul>
+      </div>
+
+      <div class="sidebar-section calendar-section">
+        <div class="sidebar-header">
+          <span>日历订阅</span>
+        </div>
+        <div class="calendar-info">
+          <p>将待办同步到系统日历，到期自动提醒。</p>
+          <button id="calendarBtn" class="calendar-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            订阅日历
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-info">
+        <p>选择文件夹来管理你的待办事项。</p>
+      </div>
+    </div>
+
+    <main class="main">
+      <header class="header">
+        <h1 id="pageTitle">待办事项</h1>
+        <p class="subtitle">今天想完成什么？</p>
+      </header>
+
+      <div class="card input-card">
+        <div class="input-area">
+          <div class="input-group">
+            <input type="text" id="todoInput" placeholder="添加一个新的待办事项..." maxlength="100" autocomplete="off">
+            <div class="input-meta">
+              <input type="date" id="dueDateInput" title="选择截止日期">
+            </div>
+          </div>
+          <button id="addBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">全部</button>
+          <button class="filter-btn" data-filter="active">进行中</button>
+          <button class="filter-btn" data-filter="completed">已完成</button>
+          <button class="filter-btn" data-filter="overdue">已过期</button>
+          <button id="clearCompleted" class="clear-btn">清除已完成</button>
+        </div>
+
+        <ul id="todoList"></ul>
+
+        <div class="stats">
+          <span id="statsText">0 个待办</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 新建/重命名文件夹弹窗 -->
+  <div id="folderModal" class="modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h3 id="modalTitle">新建文件夹</h3>
+      <input type="text" id="folderNameInput" placeholder="文件夹名称" maxlength="20">
+      <div class="modal-actions">
+        <button id="modalCancel" class="modal-btn secondary">取消</button>
+        <button id="modalConfirm" class="modal-btn primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 日历订阅弹窗 -->
+  <div id="calendarModal" class="modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h3>订阅到日历</h3>
+      <p class="modal-desc">将以下链接添加到你的日历应用（Apple 日历、Google 日历、Outlook 等），所有未完成的待办将自动同步，到期前 15 分钟提醒。</p>
+      <div class="calendar-url-box">
+        <input type="text" id="calendarUrl" readonly>
+        <button id="copyCalendarUrl" class="modal-btn primary">复制链接</button>
+      </div>
+      <div class="modal-actions">
+        <button id="calendarModalClose" class="modal-btn secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(console.error);
+    }
+  </script>
+</body>
+</html>
